@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "repository": "rpx-xui-manage-organisations",
+  "run_id": "synthetic-retry-control",
+  "project": "api",
+  "source_kind": "synthetic",
+  "complete": true,
+  "attempts": [
+    {"test_key": "1111111111111111", "retry": 0, "status": "passed", "duration_ms": 10},
+    {"test_key": "2222222222222222", "retry": 0, "status": "failed", "duration_ms": 20},
+    {"test_key": "2222222222222222", "retry": 1, "status": "passed", "duration_ms": 17},
+    {"test_key": "3333333333333333", "retry": 0, "status": "timedOut", "duration_ms": 30},
+    {"test_key": "3333333333333333", "retry": 1, "status": "failed", "duration_ms": 24},
+    {"test_key": "4444444444444444", "retry": 0, "status": "skipped", "duration_ms": 0}
+  ]
+}
