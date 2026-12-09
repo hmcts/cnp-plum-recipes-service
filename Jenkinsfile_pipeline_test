@@ -13,7 +13,9 @@
 
 properties([
   parameters([
-    string(name: 'LIB_VERSION', defaultValue: 'master', description: 'Branch name of pipeline library to use')
+    string(name: 'LIB_VERSION', defaultValue: 'master', description: 'Branch name of pipeline library to use'),
+    choice(name: 'TEST_RESULTS_PILOT', choices: ['off', 'dry-run', 'publish'],
+           description: 'Validate the synthetic fixture locally or send one document to the sandbox pilot container.')
   ])
 ])
 
@@ -51,6 +53,21 @@ withPipeline(type, product, app) {
   disableLegacyDeployment()
   onNonPR() {
     loadVaultSecrets(apiTestSecrets)
+  }
+  if (env.JOB_NAME == 'Pipeline_Test_Sandbox/cnp-plum-recipes-service/master' &&
+      params.TEST_RESULTS_PILOT in ['dry-run', 'publish']) {
+    afterSuccess('checkout') {
+      catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS', catchInterruptions: false,
+                message: 'Unable to prepare or publish the test results pilot fixture.') {
+        def report = readJSON(file: 'pipeline-test/test-results.json', returnPojo: true)
+        report.run_id = "plum-recipes-sandbox-${env.BUILD_NUMBER}".toString()
+        dir('build/test-results-pilot') {
+          writeJSON(file: 'test-results.json', json: report)
+          publishTestResultsPilot(enabled: true, dryRun: params.TEST_RESULTS_PILOT == 'dry-run',
+                                  product: product, component: app, environment: 'sandbox')
+        }
+      }
+    }
   }
   expires(expiresAfter)
 }
