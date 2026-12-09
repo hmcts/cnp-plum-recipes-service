@@ -46,7 +46,7 @@ variable "private_dns_subscription_id" {
 }
 
 variable "pgsql_sku" {
-  default = "GP_Standard_D2s_v3"
+  default = "GP_Standard_D2ds_v5"
 }
 
 # REDIS CACHE TESTING
